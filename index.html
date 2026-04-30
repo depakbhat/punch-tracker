@@ -351,6 +351,7 @@
   </div>
 
   <div class="reset-link" id="reset-link" onclick="resetDay()">↺ reset for tomorrow</div>
+  <div onclick="demoAlert()" style="text-align:center;font-size:11px;font-family:'DM Mono',monospace;color:#6b7280;cursor:pointer;padding:0.4rem;opacity:0.5" id="demo-link">preview alert state</div>
 </div>
 
 <script>
@@ -371,7 +372,24 @@ function fmtCountdown(ms) {
 
 function handleBtn() {
   if (state === S.IDLE) { punchIn = new Date(); state = S.IN; startTicker(); }
-  else if (state === S.IN || state === S.DONE) { punchOut = new Date(); state = S.OUT; clearInterval(ticker); }
+  else if (state === S.DONE) { punchOut = new Date(); state = S.OUT; clearInterval(ticker); }
+  // state === S.IN: button is locked, do nothing
+  render();
+}
+
+function demoAlert() {
+  punchIn = new Date(Date.now() - WORK_MS);
+  state = S.DONE;
+  alarmFired = true;
+  clearInterval(ticker);
+  // Start ticker so progress bar shows 100% and countdown stays at 0
+  ticker = setInterval(() => {
+    document.getElementById('prog-fill').style.width = '100%';
+    document.getElementById('prog-fill').classList.add('orange');
+    document.getElementById('pct-label').textContent = '100%';
+    document.getElementById('countdown-label').textContent = '0:00:00';
+  }, 1000);
+  fireAlert();
   render();
 }
 
